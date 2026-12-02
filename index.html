@@ -1112,18 +1112,18 @@ function initCalendarMode(){
   }
 }
 
-/* ===== אירועים קרובים (שבועיים) מתוך יומן Google ===== */
+/* ===== אירועים קרובים (חודש) מתוך יומן Google ===== */
 const GCAL_API_KEY='AIzaSyAKEedq2V4lsq3TWxjOjyboXfK5MwgTGXI'; /* מפתח Google Calendar API */
 const HEB_DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 async function loadUpcoming(){
   const now=new Date();
-  const until=new Date(now.getTime()+14*24*60*60*1000);
+  const until=new Date(now.getTime()+30*24*60*60*1000);
   let items=[];
   try{
     if(GCAL_API_KEY){
       const url='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(GCAL_ID)+
         '/events?key='+GCAL_API_KEY+'&singleEvents=true&orderBy=startTime'+
-        '&timeMin='+now.toISOString()+'&timeMax='+until.toISOString()+'&maxResults=20';
+        '&timeMin='+now.toISOString()+'&timeMax='+until.toISOString()+'&maxResults=50';
       const res=await fetch(url);
       const data=await res.json();
       if(data.error){console.warn('שגיאת Google Calendar API:',data.error.code,data.error.message)}
@@ -1159,10 +1159,10 @@ async function loadUpcoming(){
     }
   }catch(e){}
   items=items.filter(ev=>ev.start<=until&&ev.start>=startOfDay(now))
-             .sort((a,b)=>a.start-b.start).slice(0,8);
+             .sort((a,b)=>a.start-b.start).slice(0,12);
   const list=document.getElementById('upcomingList');
   if(!items.length){
-    list.innerHTML='<span class="upcoming-empty">אין אירועים קרובים בשבועיים הקרובים</span>';
+    list.innerHTML='<span class="upcoming-empty">אין אירועים קרובים בחודש הקרוב</span>';
     return;
   }
   list.innerHTML=items.map(ev=>{
@@ -1177,7 +1177,7 @@ async function loadUpcoming(){
 }
 function syncHero(){
   const a=document.getElementById('upcomingList'),b=document.getElementById('heroUpcoming');
-  if(a&&b)b.innerHTML=a.innerHTML;
+  if(a&&b){b.innerHTML=a.innerHTML;[].slice.call(b.querySelectorAll('.upcoming-item')).slice(4).forEach(function(n){n.remove()})}
 }
 function startOfDay(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
 function parseICS(text){
@@ -1201,11 +1201,11 @@ function parseICS(text){
     const title=(sm?sm[1]:'אירוע').replace(/\\,/g,',').replace(/\\n/g,' ').trim();
     const rr=body.match(/RRULE:(.*)/);
     if(rr){
-      /* הרחבה בסיסית של אירועים חוזרים לטווח of השבועיים הקרובים */
+      /* הרחבה בסיסית של אירועים חוזרים לטווח החודש הקרוב */
       const rule={};rr[1].trim().split(';').forEach(p=>{const[k,v]=p.split('=');rule[k]=v});
       const freq=rule.FREQ;
       const untilRule=rule.UNTIL?parseIcsDate(rule.UNTIL):null;
-      const horizon=new Date(Date.now()+14*24*60*60*1000);
+      const horizon=new Date(Date.now()+30*24*60*60*1000);
       let cur=new Date(start);
       let guard=0;
       while(cur<=horizon&&guard<600){
