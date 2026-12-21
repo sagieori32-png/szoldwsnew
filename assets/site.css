@@ -441,10 +441,20 @@ footer .adm:hover{color:#fff}
 .gal-empty{margin-top:.8rem;color:#555}
 .gal-rights{margin-top:1.2rem;font-size:.82rem;line-height:1.6;color:#666;text-align:center}
 .ph{margin:1.6rem auto .4rem;max-width:860px;border-radius:20px;overflow:hidden;background:var(--paper);box-shadow:var(--shadow)}
-.ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.ph figcaption{padding:.7rem 1rem;font-weight:500;font-size:.95rem}
+/* height:auto חיוני: בלעדיו תכונת height שב-HTML גוברת על aspect-ratio
+   והתמונה נמתחת לרצועה גבוהה, בעיקר במסכים צרים */
+.ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+/* צבע מפורש: במקטעים כהים הכיתוב ירש צבע בהיר על רקע בהיר */
+.ph figcaption{padding:.7rem 1rem;font-weight:500;font-size:.95rem;color:var(--ink)}
 .ph.side{max-width:none;margin:0 0 1rem}
 .ph.side img{aspect-ratio:4/3}
+@media(max-width:620px){
+  .ph,.ph.side{border-radius:16px;margin:1.1rem auto .2rem}
+  .ph.side{margin:.2rem 0 1.1rem}
+  /* בנייד התמונה תופסת את כל רוחב העמודה, ולכן ביחס המקורי וללא חיתוך */
+  .ph img,.ph.side img{aspect-ratio:3/2}
+  .ph figcaption{padding:.55rem .85rem;font-size:.88rem;line-height:1.5}
+}
 .foot-rights{margin-top:.9rem;font-size:.78rem;line-height:1.6;opacity:.65;max-width:620px;margin-inline:auto}
 #galAdmin{margin-top:1.2rem}
 .lb-inner{max-width:min(960px,94vw);text-align:center;color:#fff}
