@@ -513,6 +513,7 @@ html.a11y-contrast .wa-card .btn{background-color:#000!important;color:#ffeb3b!i
 .gal-del{position:absolute;top:.5rem;inset-inline-start:.5rem;background:#d3495a;color:#fff;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1rem}
 .gal-cap{width:100%;border:none;border-top:2px solid #ddd;padding:.6rem .9rem;font-family:'Heebo';font-size:.92rem}
 .gal-empty{margin-top:.8rem;color:#555}
+.gal-rights{margin-top:1.2rem;font-size:.82rem;line-height:1.6;color:#666;text-align:center}
 #galAdmin{margin-top:1.2rem}
 .lb-inner{max-width:min(960px,94vw);text-align:center;color:#fff}
 .lb-inner img{max-width:100%;max-height:80vh;border-radius:14px;display:block;margin:0 auto .6rem}
@@ -880,6 +881,7 @@ a.chip:hover{filter:brightness(.95);text-decoration:underline}
     <h2 class="sec"><span class="band m">רגעים מסאלד</span></h2>
     <p class="kicker">הצצה לחיים בבית הספר: למידה, משחק, יצירה וקהילה.</p>
     <div class="gal-grid" id="galGrid"></div>
+    <p class="gal-rights">כל התצלומים בעמוד זה הם רכושו של בית הספר ומפורסמים באישור. אין להעתיק, להפיץ, לשמור או לעשות בהם כל שימוש אחר ללא אישור בכתב מבית הספר.</p>
     <div id="galAdmin"></div>
   </div>
 </section>
@@ -1563,7 +1565,7 @@ const KEYMAP={};
 
 /* ---------- כלים ---------- */
 function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-const OKURL=/^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\//;
+const OKURL=/^(https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\/|\/assets\/)/;
 function safeHref(h){
   h=String(h||'').trim();
   if(/^(https?:\/\/|tel:|mailto:|#)/i.test(h))return h;
@@ -1789,8 +1791,33 @@ async function replaceImage(img){
 }
 
 /* ---------- גלריה ---------- */
+/* תצלומי ברירת המחדל, מתוך assets/gallery. מוצגים כל עוד לא הועלו תמונות
+   במערכת הניהול; ברגע שנכנסים לעריכה הם הופכים לרשימה רגילה שניתן
+   לערוך, לכתב, למחוק ולהוסיף לה. */
+const SITE_GALLERY=[
+ {u:'/assets/gallery/maagal-kitati.jpg',    c:'מעגל כיתתי: חברת הילדים'},
+ {u:'/assets/gallery/radio-ulpan.jpg',      c:'ועדת הרדיו באולפן בית הספר'},
+ {u:'/assets/gallery/siyur-beit-hansen.jpg',c:'סיור לימודי בבית הנסן'},
+ {u:'/assets/gallery/shiur-batava.jpg',     c:'שיעור בטבע: קיימות וסביבה'},
+ {u:'/assets/gallery/pinat-kria.jpg',       c:'פינת קריאה'},
+ {u:'/assets/gallery/hafsaka-kadur.jpg',    c:'הפסקה פעילה בחצר'},
+ {u:'/assets/gallery/siyur-chokrim.jpg',    c:'חוקרים יחד בשטח'},
+ {u:'/assets/gallery/kvutza-ktana.jpg',     c:'למידה בקבוצה קטנה'},
+ {u:'/assets/gallery/lomdim-bachursha.jpg', c:'לומדים בחורשה'},
+ {u:'/assets/gallery/sicha-ishit.jpg',      c:'שיחה אישית, בגובה העיניים'},
+ {u:'/assets/gallery/siyur-yoman.jpg',      c:'יומן מסע: מתעדים בסיור'},
+ {u:'/assets/gallery/hafsaka-ritza.jpg',    c:'משחק וחברוּת בהפסקה'}
+];
+/* הרשימה להצגה. בעריכה — מעתיקים את ברירת המחדל לתוכן, כדי שכפתורי
+   המחיקה והכיתוב יפעלו על מערך אמיתי שנשמר עם "שמירה ופרסום". */
+function galItems(){
+  const saved=(CMS.content.gallery||[]).filter(g=>g&&OKURL.test(g.u));
+  if(saved.length)return saved;
+  if(CMS.edit){CMS.content.gallery=SITE_GALLERY.map(g=>({u:g.u,c:g.c}));return CMS.content.gallery}
+  return SITE_GALLERY;
+}
 function renderGallery(){
-  const items=(CMS.content.gallery||[]).filter(g=>g&&OKURL.test(g.u));
+  const items=galItems();
   const sec=document.getElementById('gallery'),grid=document.getElementById('galGrid'),nav=document.getElementById('navGallery');
   const show=items.length>0||CMS.edit;
   sec.style.display=show?'':'none';
@@ -1816,7 +1843,7 @@ async function galAdd(){
 function galDel(i){if(!confirm('למחוק את התמונה מהגלריה?'))return;CMS.content.gallery.splice(i,1);markDirty();renderGallery()}
 function galCap(i,v){CMS.content.gallery[i].c=v.slice(0,150);markDirty()}
 function openLightbox(i){
-  const items=(CMS.content.gallery||[]).filter(g=>g&&OKURL.test(g.u));
+  const items=galItems();
   if(CMS.edit)return;
   let lb=document.getElementById('lightbox');
   if(!lb){lb=document.createElement('div');lb.id='lightbox';lb.className='modal-bg';lb.onclick=()=>lb.classList.remove('show');document.body.appendChild(lb)}
